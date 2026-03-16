@@ -1,0 +1,130 @@
+{
+  "projectType": "api-service",
+  "projectName": "Periodico Backend",
+  "projectDescription": "A FastAPI-based REST API backend for a digital newspaper platform, supporting posts, sections, media uploads, and JWT-authenticated admin management.",
+  "theme": "sequoia",
+  "primaryColor": "#1A73E8",
+  "lightColor": "#E8F0FE",
+  "darkColor": "#0D47A1",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart", "authentication"]
+          },
+          {
+            "group": "Guides",
+            "pages": ["guides/posts", "guides/sections", "guides/media", "guides/admin"]
+          },
+          {
+            "group": "Configuration",
+            "pages": ["configuration/environment", "configuration/database"]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Posts",
+            "pages": [
+              "api-reference/posts/get-all",
+              "api-reference/posts/get-by-id",
+              "api-reference/posts/get-by-section",
+              "api-reference/posts/get-exact"
+            ]
+          },
+          {
+            "group": "Sections",
+            "pages": [
+              "api-reference/sections/get-all",
+              "api-reference/sections/get-by-id",
+              "api-reference/sections/get-by-name"
+            ]
+          },
+          {
+            "group": "Users",
+            "pages": [
+              "api-reference/users/login",
+              "api-reference/users/register",
+              "api-reference/users/me",
+              "api-reference/users/get-by-id",
+              "api-reference/users/change-password",
+              "api-reference/users/delete-me",
+              "api-reference/users/verify-token"
+            ]
+          },
+          {
+            "group": "Media",
+            "pages": [
+              "api-reference/media/upload-image",
+              "api-reference/media/get-image",
+              "api-reference/media/delete-image",
+              "api-reference/media/upload-video",
+              "api-reference/media/get-video",
+              "api-reference/media/delete-video"
+            ]
+          },
+          {
+            "group": "Admin",
+            "pages": [
+              "api-reference/admin/get-users",
+              "api-reference/admin/create-post",
+              "api-reference/admin/update-post",
+              "api-reference/admin/delete-post",
+              "api-reference/admin/publish-post",
+              "api-reference/admin/create-section",
+              "api-reference/admin/delete-section",
+              "api-reference/admin/delete-user"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "JWT-based authentication with admin role support",
+    "Posts management with zlib-compressed HTML body storage",
+    "Section-based content organization",
+    "Image upload with automatic WebP conversion",
+    "Video upload and streaming with chunked response",
+    "PDF-to-HTML conversion utility",
+    "MySQL database backend via PyMySQL",
+    "CORS-enabled for cross-origin frontend consumption"
+  ],
+  "publicApiSurface": [
+    "GET /posts/get-all",
+    "GET /posts/get-by-id?id={id}",
+    "GET /posts/get-all-by-section?section={name}",
+    "GET /posts/{section}/{slug}",
+    "GET /sections/get-all",
+    "GET /sections/get-by-id?id={id}",
+    "GET /sections/get-by-name?name={name}",
+    "POST /users/login",
+    "POST /users/register",
+    "GET /users/me",
+    "GET /users/get-by-id?id={id}",
+    "PATCH /users/change-password",
+    "DELETE /users/delete-me",
+    "GET /user/verify-token",
+    "POST /upload/image",
+    "GET /media/image/{image_id}",
+    "DELETE /media/image/delete-by-id",
+    "POST /upload/video",
+    "GET /media/video/{video_id}",
+    "DELETE /media/video/delete-by-id",
+    "GET /admin/users",
+    "POST /admin/create-post",
+    "PATCH /admin/update-post",
+    "DELETE /admin/delete-post",
+    "PATCH /admin/alternate-publish-state-post",
+    "POST /admin/create-section",
+    "DELETE /admin/delete-section",
+    "DELETE /admin/delete-user-by-gmail",
+    "DELETE /admin/delete-user-by-id",
+    "POST /convert/pdf-to-html"
+  ]
+}
