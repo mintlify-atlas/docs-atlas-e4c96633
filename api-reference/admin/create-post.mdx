@@ -1,0 +1,93 @@
+---
+title: "Create post"
+description: "Create a new post. Admin only."
+---
+
+**`POST /admin/create-post`**
+
+Creates a new post and stores it in the database. The `body` field is serialized to JSON and compressed with zlib (level 9) before storage.
+
+<Warning>
+  **Admin JWT required.** Include a valid admin token in the `Authorization: Bearer <token>` header. The token payload must contain `admin: true`. Requests with a missing, invalid, or non-admin token are rejected.
+</Warning>
+
+## Request body
+
+<ParamField body="title" type="string" required>
+  Title of the post.
+</ParamField>
+
+<ParamField body="slug" type="string" required>
+  URL-friendly identifier for the post. Must be unique within the section.
+</ParamField>
+
+<ParamField body="body" type="object" required>
+  Content of the post. Compressed with zlib before storage.
+
+  <Expandable title="body fields">
+    <ParamField body="subtitulo" type="string" required>
+      Subtitle displayed beneath the post title.
+    </ParamField>
+
+    <ParamField body="contenido_html" type="string" required>
+      Full HTML content of the post body.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="user_id" type="integer" required>
+  ID of the user to associate as the post's author. Must refer to an existing user.
+</ParamField>
+
+<ParamField body="section_id" type="integer" required>
+  ID of the section to place the post in. Must refer to an existing section.
+</ParamField>
+
+## Response
+
+<ResponseField name="status" type="string">
+  `"ok"` when the post is created successfully.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  A human-readable confirmation message.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X POST "http://localhost:8000/admin/create-post" \
+  -H "Authorization: Bearer <admin_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Breaking news headline",
+    "slug": "breaking-news-headline",
+    "body": {
+      "subtitulo": "A brief summary of the story",
+      "contenido_html": "<p>Full article content goes here.</p>"
+    },
+    "user_id": 3,
+    "section_id": 1
+  }'
+```
+
+</CodeGroup>
+
+```json Response
+{
+  "status": "ok",
+  "message": "Post creado correctamente"
+}
+```
+
+## Error responses
+
+| Status | Description |
+|---|---|
+| 401 | Missing, invalid, or expired JWT. |
+| 403 | Valid JWT but the user does not have admin privileges. |
+| 404 | No user found for the provided `user_id`. |
+| 404 | No section found for the provided `section_id`. |
+| 500 | The post could not be saved due to a database error. |

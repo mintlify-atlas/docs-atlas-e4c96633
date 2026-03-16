@@ -1,122 +1,100 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Periodico Backend",
+  "theme": "sequoia",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#1A73E8",
+    "light": "#E8F0FE",
+    "dark": "#0D47A1"
   },
-  "favicon": "/favicon.svg",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/nic0lasGP/periodicoBackend"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/nic0lasGP/periodicoBackend"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
-            "pages": [
-              "index",
-              "quickstart",
-              "development"
-            ]
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart", "authentication"]
           },
           {
-            "group": "Customization",
-            "pages": [
-              "essentials/settings",
-              "essentials/navigation"
-            ]
+            "group": "Guides",
+            "pages": ["guides/posts", "guides/sections", "guides/media", "guides/admin"]
           },
           {
-            "group": "Writing content",
-            "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
-            ]
-          },
-          {
-            "group": "AI tools",
-            "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
-            ]
+            "group": "Configuration",
+            "pages": ["configuration/environment", "configuration/database"]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "API Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Posts",
             "pages": [
-              "api-reference/introduction"
+              "api-reference/posts/get-all",
+              "api-reference/posts/get-by-id",
+              "api-reference/posts/get-by-section",
+              "api-reference/posts/get-exact"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Sections",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "api-reference/sections/get-all",
+              "api-reference/sections/get-by-id",
+              "api-reference/sections/get-by-name"
+            ]
+          },
+          {
+            "group": "Users",
+            "pages": [
+              "api-reference/users/login",
+              "api-reference/users/register",
+              "api-reference/users/me",
+              "api-reference/users/get-by-id",
+              "api-reference/users/change-password",
+              "api-reference/users/delete-me",
+              "api-reference/users/verify-token"
+            ]
+          },
+          {
+            "group": "Media",
+            "pages": [
+              "api-reference/media/upload-image",
+              "api-reference/media/get-image",
+              "api-reference/media/delete-image",
+              "api-reference/media/upload-video",
+              "api-reference/media/get-video",
+              "api-reference/media/delete-video"
+            ]
+          },
+          {
+            "group": "Admin",
+            "pages": [
+              "api-reference/admin/get-users",
+              "api-reference/admin/create-post",
+              "api-reference/admin/update-post",
+              "api-reference/admin/delete-post",
+              "api-reference/admin/publish-post",
+              "api-reference/admin/create-section",
+              "api-reference/admin/delete-section",
+              "api-reference/admin/delete-user"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

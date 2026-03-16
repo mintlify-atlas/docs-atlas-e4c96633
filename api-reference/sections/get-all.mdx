@@ -1,0 +1,34 @@
+---
+title: "Get all sections"
+description: "Retrieve every section available in the platform."
+---
+
+**`GET /sections/get-all`**
+
+Returns an array of all sections.
+
+## Parameters
+
+This endpoint takes no parameters.
+
+## Response
+
+An array of section objects.
+
+<ResponseField name="id" type="integer">
+  Unique identifier for the section.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Display name of the section.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X GET "http://localhost:8000/sections/get-all"
+```
+
+</CodeGroup>

@@ -1,0 +1,86 @@
+---
+title: "Update post"
+description: "Update an existing post's content and metadata. Admin only."
+---
+
+**`PATCH /admin/update-post`**
+
+Updates the title, slug, body, and section of an existing post. The `body` field is re-serialized and re-compressed with zlib (level 9) before storage. The `user_id` and creation date are not changed.
+
+<Warning>
+  **Admin JWT required.** Include a valid admin token in the `Authorization: Bearer <token>` header. The token payload must contain `admin: true`. Requests with a missing, invalid, or non-admin token are rejected.
+</Warning>
+
+## Request body
+
+<ParamField body="post_id" type="integer" required>
+  ID of the post to update.
+</ParamField>
+
+<ParamField body="title" type="string" required>
+  New title for the post.
+</ParamField>
+
+<ParamField body="slug" type="string" required>
+  New URL-friendly identifier for the post.
+</ParamField>
+
+<ParamField body="body" type="object" required>
+  New content for the post. Compressed with zlib before storage.
+
+  <Expandable title="body fields">
+    <ParamField body="subtitulo" type="string" required>
+      New subtitle displayed beneath the post title.
+    </ParamField>
+
+    <ParamField body="contenido_html" type="string" required>
+      New full HTML content of the post body.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="section_id" type="integer" required>
+  ID of the section to move the post into.
+</ParamField>
+
+## Response
+
+<ResponseField name="message" type="string">
+  A human-readable confirmation message.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X PATCH "http://localhost:8000/admin/update-post" \
+  -H "Authorization: Bearer <admin_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "post_id": 42,
+    "title": "Updated headline",
+    "slug": "updated-headline",
+    "body": {
+      "subtitulo": "Updated subtitle",
+      "contenido_html": "<p>Updated article content.</p>"
+    },
+    "section_id": 2
+  }'
+```
+
+</CodeGroup>
+
+```json Response
+{
+  "message": "Post actualizado correctamente"
+}
+```
+
+## Error responses
+
+| Status | Description |
+|---|---|
+| 401 | Missing, invalid, or expired JWT. |
+| 403 | Valid JWT but the user does not have admin privileges. |
+| 404 | No post found for the provided `post_id`. |

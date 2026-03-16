@@ -1,0 +1,42 @@
+---
+title: "Get video"
+description: "Stream a stored video by its ID in 1 MB chunks."
+---
+
+**`GET /media/video/{video_id}`**
+
+Returns the video data as a chunked streaming response. No authentication is required. The video is served in 1 MB chunks, which is suitable for progressive playback in browsers.
+
+## Parameters
+
+<ParamField path="video_id" type="integer" required>
+  The numeric ID of the video to retrieve.
+</ParamField>
+
+## Response
+
+A `StreamingResponse` with the video data delivered in 1 MB chunks.
+
+| Header | Value |
+|---|---|
+| `Content-Type` | The MIME type stored at upload time (`video/mp4` or `video/webm`) |
+| `Content-Disposition` | `inline; filename=<stored filename>` |
+| `Content-Length` | Total size of the video in bytes |
+| `Accept-Ranges` | `bytes` |
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X GET "http://localhost:8000/media/video/3" \
+  --output video.mp4
+```
+
+</CodeGroup>
+
+## Error responses
+
+| Status | Description |
+|---|---|
+| 404 | No video found with the given `video_id`. |

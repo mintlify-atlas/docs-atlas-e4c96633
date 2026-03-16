@@ -1,0 +1,156 @@
+---
+title: "Authentication"
+description: "Learn how JWT tokens work in the Periodico Backend and how to authenticate your requests."
+---
+
+## How authentication works
+
+Periodico Backend uses **JWT (JSON Web Tokens)** for authentication. When you log in, the API returns a signed token that you attach to subsequent requests in the `Authorization` header.
+
+- **Algorithm:** HS256
+- **Expiry:** 12 hours from the time of issue
+- **Transport:** `Authorization: Bearer <token>` header
+
+Protected endpoints use FastAPI's dependency injection to decode and verify the token on every request. If the token is missing, expired, or invalid, the request is rejected with a `401` error.
+
+<Warning>
+  The default `SECRET_KEY` in `app/security/authToken.py` is hardcoded as `"token"`. This key is publicly known and must be replaced with a strong, randomly generated secret before deploying to any non-local environment.
+</Warning>
+
+## Obtain a token
+
+Send a `POST` request to `/users/login` with your `gmail` and `password` as query parameters.
+
+<CodeGroup>
+
+```bash curl
+curl -X POST "http://127.0.0.1:8000/users/login?gmail=user@example.com&password=YourPassword1"
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "http://127.0.0.1:8000/users/login",
+    params={"gmail": "user@example.com", "password": "YourPassword1"}
+)
+print(response.json())
+```
+
+</CodeGroup>
+
+A successful login returns:
+
+```json
+{
+  "status": "ok",
+  "message": "Login correcto",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 1,
+    "username": "johndoe",
+    "gmail": "user@example.com"
+  }
+}
+```
+
+Save the `token` value — you'll use it in all subsequent authenticated requests.
+
+## Use the token
+
+Pass the token in the `Authorization` header as a Bearer token:
+
+<CodeGroup>
+
+```bash curl
+curl http://127.0.0.1:8000/users/me \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```python Python
+import requests
+
+token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+
+response = requests.get(
+    "http://127.0.0.1:8000/users/me",
+    headers={"Authorization": f"Bearer {token}"}
+)
+print(response.json())
+```
+
+</CodeGroup>
+
+## Token payload structure
+
+The JWT payload contains the following claims:
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | integer | The user's unique database ID |
+| `gmail` | string | The user's email address |
+| `username` | string | The user's display name |
+| `admin` | boolean | Whether the user has admin privileges |
+| `exp` | number | Unix timestamp when the token expires |
+
+<Note>
+  The `exp` value is a Unix timestamp (seconds since epoch). The token is valid for 12 hours from the moment of issue.
+</Note>
+
+## Admin vs regular users
+
+The `admin` field on the token payload controls access to the `/admin/*` endpoints. When the API receives a request to an admin route, it checks `current_user.get("admin")`:
+
+- `admin: true` — access granted to all endpoints, including `/admin/*`
+- `admin: false` — access to regular user endpoints only; `/admin/*` returns `403`
+
+Regular authenticated users can access endpoints such as `GET /users/me`, `PATCH /users/change-password`, and `DELETE /users/delete-me`.
+
+## Verify a token
+
+To check whether a token is still valid without making a full API call, use the verification endpoint:
+
+```
+GET /user/verify-token
+```
+
+<CodeGroup>
+
+```bash curl
+curl http://127.0.0.1:8000/user/verify-token \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    "http://127.0.0.1:8000/user/verify-token",
+    headers={"Authorization": f"Bearer {token}"}
+)
+print(response.json())
+```
+
+</CodeGroup>
+
+A valid token returns:
+
+```json
+{
+  "valid": true,
+  "user_id": 1,
+  "expires": 1710000000
+}
+```
+
+## Error responses
+
+| Status | Condition |
+|---|---|
+| `401 Unauthorized` | Token is missing, expired, or has an invalid signature |
+| `403 Forbidden` | Token is valid but the user does not have admin privileges |
+| `404 Not Found` | Email address is not registered (returned by `/users/login`) |
+
+<Note>
+  Passwords are hashed with bcrypt and must meet the following requirements: at least 8 characters, one uppercase letter, one lowercase letter, and one digit.
+</Note>

@@ -1,0 +1,70 @@
+---
+title: "Introduction"
+description: "Periodico Backend is a FastAPI-powered REST API for managing a digital newspaper — posts, sections, media, and users."
+---
+
+## What is Periodico Backend?
+
+Periodico Backend is a RESTful API built with [FastAPI](https://fastapi.tiangolo.com/) that serves as the backend for a digital newspaper platform. It provides endpoints for reading published posts, browsing sections, authenticating users, and — for admins — creating and managing all content.
+
+The API stores post bodies as zlib-compressed JSON, converts uploaded images to WebP automatically, supports chunked video streaming, and uses JWT tokens for authentication.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Run the server locally and make your first API request in minutes.
+  </Card>
+  <Card title="Authentication" icon="lock" href="/authentication">
+    Learn how JWT tokens work and how to obtain and use them.
+  </Card>
+  <Card title="API Reference" icon="code" href="/api-reference/posts/get-all">
+    Browse every endpoint with full parameter and response documentation.
+  </Card>
+  <Card title="Guides" icon="book" href="/guides/posts">
+    Explore deeper guides for posts, sections, media, and admin operations.
+  </Card>
+</CardGroup>
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Posts with rich bodies" icon="newspaper">
+    Post bodies are structured JSON objects containing a subtitle and HTML content, compressed with zlib for efficient storage.
+  </Card>
+  <Card title="Section-based organization" icon="folder">
+    Content is organized into sections. Each post belongs to one section and is uniquely identified within it by a slug.
+  </Card>
+  <Card title="Media uploads" icon="image">
+    Upload images (auto-converted to WebP) and videos (MP4/WebM) directly attached to posts. Videos are served as streaming responses.
+  </Card>
+  <Card title="JWT authentication" icon="shield-check">
+    Token-based auth with a 12-hour expiry. Admin flag on the token gates all content-mutation endpoints.
+  </Card>
+  <Card title="PDF-to-HTML conversion" icon="file-pdf">
+    Convert uploaded PDF files to HTML for embedding in post content.
+  </Card>
+  <Card title="MySQL persistence" icon="database">
+    All data is stored in a MySQL database. Connection parameters are configured via environment variables.
+  </Card>
+</CardGroup>
+
+## Tech stack
+
+| Component | Technology |
+|---|---|
+| Framework | FastAPI (Python) |
+| Database | MySQL via PyMySQL |
+| Auth | JWT (HS256) via python-jose |
+| Image processing | Pillow + python-magic |
+| Body compression | zlib |
+| PDF conversion | pdfminer / pdf2htmlEX |
+| CORS | FastAPI CORSMiddleware |
+
+## API overview
+
+The API is divided into five resource groups:
+
+- **Posts** — Read published articles by various filters
+- **Sections** — Browse content categories
+- **Users** — Register, log in, manage your own account
+- **Media** — Upload and retrieve images and videos
+- **Admin** — Full content management (requires admin token)

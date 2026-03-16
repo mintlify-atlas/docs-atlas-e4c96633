@@ -1,0 +1,146 @@
+---
+title: "Database setup"
+description: "How to configure and initialise the MySQL database used by the Periodico Backend."
+---
+
+Periodico Backend requires a running MySQL instance. All connection parameters are read from environment variables at startup — no connection pool is created ahead of time; a new connection is opened for each request and closed when the request finishes.
+
+## Requirements
+
+- MySQL 5.7+ or MySQL 8.x
+- A database named `periodicodb` (or the name you set in `DB_NAME`)
+- A user with `SELECT`, `INSERT`, `UPDATE`, `DELETE`, and `CREATE` privileges on that database
+
+## Environment variables
+
+Set these before starting the server. See [Environment variables](/configuration/environment) for the full reference.
+
+```bash .env
+DB_HOST=127.0.0.1
+DB_USER=root
+DB_PORT=3306
+DB_PASSWORD=your_password_here
+DB_NAME=periodicodb
+```
+
+## The `get_connection()` context manager
+
+All database access goes through the `get_connection()` context manager defined in `app/util/database.py`. Its behaviour:
+
+1. Opens a new `pymysql` connection using the environment variables above.
+2. Yields the connection to the `with` block so callers can create cursors and run queries.
+3. On successful exit, calls `connection.commit()` — this is a safety commit at context exit, in addition to the `autocommit=True` flag (see note below).
+4. On any exception, calls `connection.rollback()` and re-raises the error.
+5. Always closes the connection in the `finally` block, even if an error occurred.
+
+```python app/util/database.py
+@contextmanager
+def get_connection():
+    connection = None
+    try:
+        connection = pymysql.connect(
+            host=os.getenv("DB_HOST", "127.0.0.1"),
+            user=os.getenv("DB_USER", "root"),
+            port=int(os.getenv("DB_PORT", "3306")),
+            password=os.getenv("DB_PASSWORD", "password"),
+            database=os.getenv("DB_NAME", "periodicodb"),
+            autocommit=True,
+            cursorclass=DictCursor,
+        )
+        yield connection
+        connection.commit()
+    except Exception as e:
+        if connection:
+            connection.rollback()
+        raise e
+    finally:
+        if connection:
+            connection.close()
+```
+
+### `autocommit=True` and the explicit `commit()`
+
+The connection is opened with `autocommit=True`, which means each statement is committed immediately as it executes. The explicit `connection.commit()` at context exit is a belt-and-suspenders measure that has no net effect under autocommit but ensures compatibility if `autocommit` is ever disabled. Some service functions also call `connection.commit()` directly for the same reason.
+
+### `DictCursor`
+
+The connection uses `pymysql.cursors.DictCursor`, so every `fetchone()` and `fetchall()` call returns rows as Python dictionaries (column name → value) instead of plain tuples. All service functions rely on this — for example, `result["published"]` or `result["id"]`.
+
+## Example `.env` file
+
+<CodeGroup>
+
+```bash .env (local development)
+DB_HOST=127.0.0.1
+DB_USER=root
+DB_PORT=3306
+DB_PASSWORD=password
+DB_NAME=periodicodb
+```
+
+```bash .env (production)
+DB_HOST=db.internal.example.com
+DB_USER=periodico_app
+DB_PORT=3306
+DB_PASSWORD=a_long_random_secret
+DB_NAME=periodicodb
+```
+
+</CodeGroup>
+
+## Schema
+
+The API expects the following tables to exist in the database. Run the `CREATE TABLE` statements below to initialise a fresh schema.
+
+<CodeGroup>
+
+```sql users
+CREATE TABLE users (
+  id         INT            NOT NULL AUTO_INCREMENT,
+  username   VARCHAR(255)   NOT NULL UNIQUE,
+  password   VARCHAR(255)   NOT NULL,        -- bcrypt hash
+  gmail      VARCHAR(255)   NOT NULL UNIQUE,
+  created_at TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  admin      TINYINT(1)     NOT NULL DEFAULT 0,
+  PRIMARY KEY (id)
+);
+```
+
+```sql sections
+CREATE TABLE sections (
+  id   INT          NOT NULL AUTO_INCREMENT,
+  name VARCHAR(255) NOT NULL UNIQUE,
+  PRIMARY KEY (id)
+);
+```
+
+```sql posts
+CREATE TABLE posts (
+  id         INT       NOT NULL AUTO_INCREMENT,
+  title      VARCHAR(255) NOT NULL,
+  slug       VARCHAR(255) NOT NULL,
+  body       LONGBLOB,                       -- zlib-compressed JSON
+  user_id    INT       NOT NULL,
+  section_id INT       NOT NULL,
+  published  TINYINT(1)   NOT NULL DEFAULT 0,
+  created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_section_slug (section_id, slug),
+  FOREIGN KEY (user_id)    REFERENCES users(id),
+  FOREIGN KEY (section_id) REFERENCES sections(id)
+);
+```
+
+</CodeGroup>
+
+### Column notes
+
+**`posts.body`** — stored as `LONGBLOB`. The application serialises the post body to JSON and compresses it with `zlib` before writing; it decompresses and deserialises on read. Do not write plain text to this column directly.
+
+**`posts.slug`** — must be unique within a section (`uq_section_slug`). Posts are retrieved by `(section_id, slug)` pair in addition to by `id`.
+
+**`posts.published`** — `0` means draft (not visible on public endpoints), `1` means published. Toggled by the admin publish endpoint.
+
+**`users.password`** — stores a bcrypt hash, never a plain-text password.
+
+**`users.admin`** — `1` grants access to all admin-only endpoints. The value is embedded in the JWT payload when the user logs in.

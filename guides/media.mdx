@@ -1,0 +1,121 @@
+---
+title: "Working with media"
+description: "Upload images and videos to posts, and retrieve them from the API."
+---
+
+## Overview
+
+Media files — images and videos — are attached to individual posts. Every upload requires an admin JWT token. Files are stored in the database as binary blobs and served back on demand.
+
+<Warning>
+  All media upload endpoints (`POST /upload/image` and `POST /upload/video`) require a valid admin JWT token passed in the `Authorization: Bearer <token>` header. Requests without a valid admin token are rejected with `403`.
+</Warning>
+
+## Images
+
+### Uploading an image
+
+**`POST /upload/image`**
+
+Upload an image and attach it to a post. You must supply the target `post_id` as a query parameter along with the file.
+
+**Accepted input formats:** JPEG, PNG, WebP
+
+<Note>
+  The maximum accepted file size is **10 MB** (measured after WebP conversion). If the converted file exceeds this limit, the request returns a `400` error.
+</Note>
+
+```bash
+curl -X POST "http://127.0.0.1:8000/upload/image?post_id=42" \
+  -H "Authorization: Bearer <admin-token>" \
+  -F "file=@/path/to/photo.jpg"
+```
+
+A successful upload returns the stored filename and a result identifier:
+
+```json
+{
+  "filename": "photo.jpg",
+  "result": 7
+}
+```
+
+The `result` value is the new image's `id` in the database. Use it to retrieve the image later.
+
+### WebP auto-conversion
+
+Regardless of the input format, every uploaded image is **always converted to WebP at 80% quality** before being stored. The original file is never saved.
+
+The conversion process:
+1. The uploaded bytes are read and the real MIME type is detected using **python-magic** (not just the file extension).
+2. If the detected type is not `image/jpeg`, `image/png`, or `image/webp`, the request is rejected.
+3. The image is opened with Pillow, converted to WebP at quality 80, and the resulting bytes are stored.
+4. The stored filename has its extension replaced with `.webp`.
+
+<Note>
+  File type validation is performed by inspecting the actual file bytes with python-magic, not by checking the file extension. Renaming a non-image file to `.jpg` will not bypass the check.
+</Note>
+
+### Retrieving an image
+
+**`GET /media/image/{image_id}`**
+
+Returns the raw WebP bytes for the image. The response `Content-Type` is always `image/webp`.
+
+```bash
+curl http://127.0.0.1:8000/media/image/7 --output image.webp
+```
+
+Returns a `404` if no image with that ID exists.
+
+## Videos
+
+### Uploading a video
+
+**`POST /upload/video`**
+
+Upload a video file and attach it to a post. Supply the target `post_id` as a query parameter.
+
+**Accepted input formats:** MP4, WebM
+
+<Note>
+  The maximum video file size is **50 MB**. Uploads exceeding this limit return a `400` error.
+</Note>
+
+```bash
+curl -X POST "http://127.0.0.1:8000/upload/video?post_id=42" \
+  -H "Authorization: Bearer <admin-token>" \
+  -F "file=@/path/to/clip.mp4"
+```
+
+A successful upload returns:
+
+```json
+{
+  "filename": "clip.mp4",
+  "result": "Video Guardada"
+}
+```
+
+### Streaming a video
+
+**`GET /media/video/{video_id}`**
+
+Streams the video back to the client in **1 MB chunks** using a `StreamingResponse`. The response includes `Content-Length`, `Content-Disposition`, and `Accept-Ranges` headers.
+
+```bash
+curl http://127.0.0.1:8000/media/video/3 --output clip.mp4
+```
+
+The `Content-Type` matches the MIME type recorded at upload time (`video/mp4` or `video/webm`). Returns a `404` if the video does not exist.
+
+## Endpoint summary
+
+| Method | Path | Auth required | Description |
+|---|---|---|---|
+| `POST` | `/upload/image?post_id={id}` | Admin | Upload and convert image to WebP |
+| `GET` | `/media/image/{image_id}` | None | Retrieve image as WebP |
+| `DELETE` | `/media/image/delete-by-id?img_id={id}` | Admin | Delete image by ID |
+| `POST` | `/upload/video?post_id={id}` | Admin | Upload video (MP4/WebM) |
+| `GET` | `/media/video/{video_id}` | None | Stream video in 1 MB chunks |
+| `DELETE` | `/media/video/delete-by-id?video_id={id}` | Admin | Delete video by ID |

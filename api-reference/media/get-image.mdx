@@ -1,0 +1,41 @@
+---
+title: "Get image"
+description: "Stream a stored image by its ID. All images are served as WebP."
+---
+
+**`GET /media/image/{image_id}`**
+
+Returns the raw WebP image data as a streaming response. No authentication is required.
+
+## Parameters
+
+<ParamField path="image_id" type="integer" required>
+  The numeric ID of the image to retrieve.
+</ParamField>
+
+## Response
+
+A `StreamingResponse` with the binary WebP image data.
+
+| Header | Value |
+|---|---|
+| `Content-Type` | `image/webp` |
+| `Content-Disposition` | `inline; filename=<stored filename>` |
+| `Content-Length` | Size of the image in bytes |
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X GET "http://localhost:8000/media/image/7" \
+  --output image.webp
+```
+
+</CodeGroup>
+
+## Error responses
+
+| Status | Description |
+|---|---|
+| 404 | No image found with the given `image_id`. |

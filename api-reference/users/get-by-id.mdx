@@ -1,0 +1,52 @@
+---
+title: "Get user by ID"
+description: "Retrieve a user's public profile by their numeric ID."
+---
+
+**`GET /users/get-by-id`**
+
+Returns the public profile of a single user. No authentication is required.
+
+## Parameters
+
+<ParamField query="id" type="integer" required>
+  The numeric ID of the user to retrieve.
+</ParamField>
+
+## Response
+
+<ResponseField name="id" type="integer">
+  Unique identifier of the user.
+</ResponseField>
+
+<ResponseField name="username" type="string">
+  Display name of the user.
+</ResponseField>
+
+<ResponseField name="gmail" type="string">
+  Email address of the user.
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  ISO 8601 timestamp of when the account was created.
+</ResponseField>
+
+<ResponseField name="admin" type="boolean">
+  Whether the user has administrator privileges.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X GET "http://localhost:8000/users/get-by-id?id=1"
+```
+
+</CodeGroup>
+
+## Error responses
+
+| Status | Description |
+|---|---|
+| 500 | An unexpected error occurred while fetching the user. |

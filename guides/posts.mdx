@@ -1,0 +1,128 @@
+---
+title: "Working with posts"
+description: "Understand the post data model, the body structure, and how to read posts from the API."
+---
+
+## What is a post?
+
+A post is the core content unit in Periodico Backend. Each post represents a newspaper article and is stored with the following fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | integer | Unique identifier for the post |
+| `title` | string | The article headline |
+| `slug` | string | URL-friendly identifier, unique within a section |
+| `body` | object | Structured content — see [body structure](#body-structure) below |
+| `section_id` | integer | The section this post belongs to |
+| `user_id` | integer | The author's user ID |
+| `published` | integer | `1` if the post is published, `0` if it is a draft |
+| `created_at` | datetime | When the post was created |
+
+## Body structure
+
+The `body` field is a JSON object with two keys:
+
+| Key | Type | Description |
+|---|---|---|
+| `subtitulo` | string | A subtitle or deck displayed below the headline |
+| `contenido_html` | string | The full article body as an HTML string |
+
+Example body as returned by the API:
+
+```json
+{
+  "subtitulo": "A brief summary of the article",
+  "contenido_html": "<p>The full article content goes here.</p><p>Multiple paragraphs are supported.</p>"
+}
+```
+
+<Note>
+  The body is stored in the database as zlib-compressed bytes (compression level 9). The API decompresses the body automatically before returning it — you always receive a plain JSON object.
+</Note>
+
+## Slugs
+
+A slug is a short, URL-friendly string that identifies a post within its section. For example, a post in the `politics` section with the slug `senate-vote-2024` is accessible at:
+
+```
+GET /posts/politics/senate-vote-2024
+```
+
+Slugs are unique per section, not globally. Two posts in different sections can share the same slug.
+
+## Published state
+
+Posts have a `published` flag. Only posts with `published = 1` are returned by the public read endpoints (`GET /posts/get-all`, `GET /posts/get-all-by-section`, and `GET /posts/{section}/{slug}`). Draft posts (`published = 0`) are not visible through these endpoints.
+
+Admins can toggle the published state of any post using `PATCH /admin/alternate-publish-state-post`. See the [Admin guide](/guides/admin) for details.
+
+## Reading posts
+
+<Tabs>
+  <Tab title="All posts">
+    Fetch every published post, ordered from newest to oldest.
+
+    ```bash
+    curl http://127.0.0.1:8000/posts/get-all
+    ```
+
+    Returns a JSON array of post objects:
+
+    ```json
+    [
+      {
+        "id": 42,
+        "title": "Congress Passes New Bill",
+        "slug": "congress-new-bill",
+        "body": {
+          "subtitulo": "Landmark legislation signed into law",
+          "contenido_html": "<p>The bill was passed after months of debate...</p>"
+        },
+        "section_id": 3,
+        "user_id": 1,
+        "published": 1,
+        "created_at": "2026-03-10T14:30:00"
+      }
+    ]
+    ```
+  </Tab>
+
+  <Tab title="By ID">
+    Fetch a single post by its numeric ID. The `id` query parameter must be greater than `0`.
+
+    ```bash
+    curl "http://127.0.0.1:8000/posts/get-by-id?id=42"
+    ```
+
+    Returns a single post object, or a `400` error if `id` is invalid.
+  </Tab>
+
+  <Tab title="By section">
+    Fetch all published posts belonging to a section. Pass the section's name as a query parameter.
+
+    ```bash
+    curl "http://127.0.0.1:8000/posts/get-all-by-section?section=politics"
+    ```
+
+    Returns a `404` if the section name does not exist.
+  </Tab>
+
+  <Tab title="By section and slug">
+    Fetch a single post by its section name and slug. This is the canonical URL for a post.
+
+    ```bash
+    curl http://127.0.0.1:8000/posts/politics/congress-new-bill
+    ```
+
+    Returns a `404` if either the section or the slug does not exist within that section.
+  </Tab>
+</Tabs>
+
+## Endpoint summary
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/posts/get-all` | All published posts |
+| `GET` | `/posts/get-by-id?id={id}` | Single post by numeric ID |
+| `GET` | `/posts/get-all-by-section?section={name}` | All published posts in a section |
+| `GET` | `/posts/{section}/{slug}` | Single post by section name and slug |

@@ -1,0 +1,57 @@
+---
+title: "Delete video"
+description: "Permanently delete a stored video by its ID."
+---
+
+**`DELETE /media/video/delete-by-id`**
+
+Permanently removes the video record with the given ID.
+
+<Warning>
+  This action is irreversible. The video data is permanently deleted from the database.
+</Warning>
+
+<Info>
+  **Admin authentication required.** Include a valid admin JWT in the `Authorization: Bearer <token>` header.
+</Info>
+
+## Parameters
+
+<ParamField query="video_id" type="integer" required>
+  The numeric ID of the video to delete.
+</ParamField>
+
+## Response
+
+<ResponseField name="status" type="string">
+  `"ok"` when the video is deleted successfully.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  A human-readable confirmation message.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X DELETE "http://localhost:8000/media/video/delete-by-id?video_id=3" \
+  -H "Authorization: Bearer <token>"
+```
+
+</CodeGroup>
+
+```json Response
+{
+  "status": "ok",
+  "message": "Video borrado correctamente"
+}
+```
+
+## Error responses
+
+| Status | Description |
+|---|---|
+| 401 | Missing, invalid, or expired admin JWT. |
+| 500 | The video could not be deleted due to a server error. |

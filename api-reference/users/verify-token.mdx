@@ -1,0 +1,47 @@
+---
+title: "Verify token"
+description: "Check whether a JWT is valid and retrieve its expiry information."
+---
+
+**`GET /user/verify-token`**
+
+Decodes and validates the JWT provided in the `Authorization` header. Returns the token's validity status, the user's ID, and the expiry timestamp. No authentication guard is applied beyond decoding the token itself.
+
+<Note>
+  Note the path prefix is `/user` (singular), not `/users`.
+</Note>
+
+## Parameters
+
+This endpoint takes no query parameters. The token is read from the `Authorization: Bearer <token>` header.
+
+## Response
+
+<ResponseField name="valid" type="boolean">
+  `true` when the token is present, correctly signed, and not expired.
+</ResponseField>
+
+<ResponseField name="user_id" type="integer">
+  The `id` claim from the token payload.
+</ResponseField>
+
+<ResponseField name="expires" type="number">
+  Unix timestamp (seconds) at which the token expires, taken from the `exp` claim.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X GET "http://localhost:8000/user/verify-token" \
+  -H "Authorization: Bearer <token>"
+```
+
+</CodeGroup>
+
+## Error responses
+
+| Status | Description |
+|---|---|
+| 401 | Token is missing, has an invalid signature, or has expired. |

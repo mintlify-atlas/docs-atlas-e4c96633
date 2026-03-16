@@ -1,0 +1,83 @@
+---
+title: "Working with sections"
+description: "Understand how sections work, how to list them, and how they connect to posts."
+---
+
+## What is a section?
+
+A section is a content category that groups related posts together. Every post belongs to exactly one section. Sections are simple objects with only two fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | integer | Unique numeric identifier |
+| `name` | string | Human-readable category name |
+
+Examples of section names: `politics`, `sports`, `technology`, `culture`.
+
+## How sections relate to posts
+
+When a post is created, it is assigned a `section_id`. The section name is then used directly in post URL paths:
+
+```
+GET /posts/{section}/{slug}
+```
+
+For example, a post in the `sports` section with the slug `world-cup-final` is accessed at:
+
+```
+GET /posts/sports/world-cup-final
+```
+
+This means section names must be URL-safe strings with no spaces or special characters that would break URL parsing.
+
+<Tip>
+  When creating a section, use lowercase, hyphen-separated names (e.g., `local-news`) to ensure the name works cleanly as a URL path segment.
+</Tip>
+
+## Listing all sections
+
+```bash
+curl http://127.0.0.1:8000/sections/get-all
+```
+
+Returns an array of all sections:
+
+```json
+[
+  { "id": 1, "name": "politics" },
+  { "id": 2, "name": "sports" },
+  { "id": 3, "name": "technology" }
+]
+```
+
+## Getting a section by ID
+
+```bash
+curl "http://127.0.0.1:8000/sections/get-by-id?id=2"
+```
+
+Returns the matching section object:
+
+```json
+{ "id": 2, "name": "sports" }
+```
+
+## Getting a section by name
+
+```bash
+curl "http://127.0.0.1:8000/sections/get-by-name?name=sports"
+```
+
+Returns the matching section object. Returns `null` if no section with that name exists.
+
+## Endpoint summary
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/sections/get-all` | All sections |
+| `GET` | `/sections/get-by-id?id={id}` | Section by numeric ID |
+| `GET` | `/sections/get-by-name?name={name}` | Section by name |
+
+## Managing sections
+
+Creating and deleting sections requires an admin JWT token. See the [Admin guide](/guides/admin) for the section management endpoints.

@@ -1,0 +1,80 @@
+---
+title: "Login"
+description: "Authenticate a user and receive a JWT access token."
+---
+
+**`POST /users/login`**
+
+Verifies the user's credentials and returns a signed JWT token along with basic user information. No authentication is required to call this endpoint.
+
+## Parameters
+
+<ParamField query="gmail" type="string" required>
+  The email address associated with the account.
+</ParamField>
+
+<ParamField query="password" type="string" required>
+  The user's password in plain text. It is verified against the stored bcrypt hash.
+</ParamField>
+
+## Response
+
+<ResponseField name="status" type="string">
+  `"ok"` on a successful login.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  A human-readable confirmation message.
+</ResponseField>
+
+<ResponseField name="token" type="string">
+  A signed HS256 JWT. Valid for 12 hours. Pass this value in the `Authorization: Bearer <token>` header for authenticated requests.
+</ResponseField>
+
+<ResponseField name="user" type="object">
+  Basic information about the authenticated user.
+
+  <Expandable title="user fields">
+    <ResponseField name="id" type="integer">
+      Unique identifier of the user.
+    </ResponseField>
+
+    <ResponseField name="username" type="string">
+      Display name of the user.
+    </ResponseField>
+
+    <ResponseField name="gmail" type="string">
+      Email address of the user.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X POST "http://localhost:8000/users/login?gmail=user@example.com&password=Secret123"
+```
+
+</CodeGroup>
+
+```json Response
+{
+  "status": "ok",
+  "message": "Login correcto",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 1,
+    "username": "johndoe",
+    "gmail": "user@example.com"
+  }
+}
+```
+
+## Error responses
+
+| Status | Description |
+|---|---|
+| 404 | No account found for the provided `gmail`. |
+| 401 | The `password` does not match the stored hash. |

@@ -1,0 +1,64 @@
+---
+title: "Upload video"
+description: "Upload a video file and attach it to a post."
+---
+
+**`POST /upload/video`**
+
+Accepts an MP4 or WebM video file and stores it linked to the specified post. The file is stored as-is without transcoding.
+
+<Warning>
+  **Admin authentication required.** Include a valid admin JWT in the `Authorization: Bearer <token>` header.
+</Warning>
+
+<Note>
+  MIME type is read directly from the `Content-Type` reported by the uploaded file. Accepted types are `video/mp4` and `video/webm`.
+</Note>
+
+## Parameters
+
+<ParamField query="post_id" type="integer" required>
+  ID of the post to attach the video to. Returns `404` if no post with this ID exists.
+</ParamField>
+
+<ParamField body="file" type="file" required>
+  The video file to upload. Sent as `multipart/form-data`. Accepted MIME types: `video/mp4`, `video/webm`. Maximum size is 50 MB.
+</ParamField>
+
+## Response
+
+<ResponseField name="filename" type="string">
+  The original filename as provided in the upload request.
+</ResponseField>
+
+<ResponseField name="result" type="string">
+  A confirmation message from the database layer.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X POST "http://localhost:8000/upload/video?post_id=1" \
+  -H "Authorization: Bearer <token>" \
+  -F "file=@clip.mp4"
+```
+
+</CodeGroup>
+
+```json Response
+{
+  "filename": "clip.mp4",
+  "result": "Video Guardada"
+}
+```
+
+## Error responses
+
+| Status | Description |
+|---|---|
+| 400 | The file's `Content-Type` is not `video/mp4` or `video/webm`. |
+| 400 | The file exceeds 50 MB. |
+| 401 | Missing, invalid, or expired admin JWT. |
+| 404 | No post found with the given `post_id`. |

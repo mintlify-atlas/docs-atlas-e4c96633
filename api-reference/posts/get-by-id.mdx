@@ -1,0 +1,76 @@
+---
+title: "Get post by ID"
+description: "Retrieve a single post by its numeric ID."
+---
+
+**`GET /posts/get-by-id`**
+
+Returns a single post matching the provided `id`. The `body` field is returned as a decoded JSON object.
+
+## Parameters
+
+<ParamField query="id" type="integer" required>
+  The ID of the post to retrieve. Must be greater than `0`.
+</ParamField>
+
+## Response
+
+A single post object, or `null` if no post with that ID exists.
+
+<ResponseField name="id" type="integer">
+  Unique identifier for the post.
+</ResponseField>
+
+<ResponseField name="title" type="string">
+  Title of the post.
+</ResponseField>
+
+<ResponseField name="slug" type="string">
+  URL-friendly identifier for the post.
+</ResponseField>
+
+<ResponseField name="body" type="object">
+  Decompressed post content.
+
+  <Expandable title="body fields">
+    <ResponseField name="subtitulo" type="string">
+      Subtitle of the post.
+    </ResponseField>
+
+    <ResponseField name="contenido_html" type="string">
+      Full HTML content of the post.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="section_id" type="integer">
+  ID of the section this post belongs to.
+</ResponseField>
+
+<ResponseField name="user_id" type="integer">
+  ID of the user who created the post.
+</ResponseField>
+
+<ResponseField name="published" type="integer">
+  Publication state. `1` means published, `0` means unpublished.
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  ISO 8601 timestamp of when the post was created.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X GET "http://localhost:8000/posts/get-by-id?id=42"
+```
+
+</CodeGroup>
+
+## Error responses
+
+| Status | Description |
+|---|---|
+| 400 | `id` is less than or equal to `0`. |

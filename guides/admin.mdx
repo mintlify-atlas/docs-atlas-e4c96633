@@ -1,0 +1,244 @@
+---
+title: "Admin operations"
+description: "Create and manage posts, sections, and users. All admin endpoints require a JWT token with admin privileges."
+---
+
+## Admin prerequisite
+
+<Warning>
+  Every endpoint under `/admin/*` — as well as the media upload and PDF conversion endpoints — requires a JWT token where the `admin` claim is `true`. Requests from non-admin tokens are rejected with `403 Forbidden`. See the [Authentication guide](/authentication) for how to obtain and use tokens.
+</Warning>
+
+Pass your admin token in every request:
+
+```bash
+-H "Authorization: Bearer <admin-token>"
+```
+
+## Post management
+
+### Creating a post
+
+The `PostCreate` model defines the request body for `POST /admin/create-post`:
+
+| Field | Type | Description |
+|---|---|---|
+| `title` | string | The post headline |
+| `slug` | string | URL-friendly identifier, unique within the section |
+| `body` | Body object | See [body structure](#body-structure) below |
+| `user_id` | integer | ID of the author (must exist) |
+| `section_id` | integer | ID of the target section (must exist) |
+
+### Updating a post
+
+The `PostUpdate` model defines the request body for `PATCH /admin/update-post`:
+
+| Field | Type | Description |
+|---|---|---|
+| `post_id` | integer | ID of the post to update |
+| `title` | string | New headline |
+| `slug` | string | New slug |
+| `body` | Body object | New body content |
+| `section_id` | integer | New section ID |
+
+### Body structure
+
+Both `PostCreate` and `PostUpdate` require a `body` object with two keys:
+
+| Key | Type | Description |
+|---|---|---|
+| `subtitulo` | string | Subtitle or deck text displayed below the headline |
+| `contenido_html` | string | Full article body as an HTML string |
+
+The API serializes this object to JSON, then compresses it with zlib (level 9) before storing it in the database. You never need to handle compression yourself — send a plain JSON object.
+
+Example request body for creating a post:
+
+```json
+{
+  "title": "Senate Approves Infrastructure Package",
+  "slug": "senate-infrastructure-package",
+  "body": {
+    "subtitulo": "A sweeping bill passes with bipartisan support",
+    "contenido_html": "<p>The Senate voted 68-32 to approve the package...</p>"
+  },
+  "user_id": 1,
+  "section_id": 3
+}
+```
+
+### Post creation workflow
+
+<Steps>
+  <Step title="Obtain an admin JWT token">
+    Log in with an admin account to get a token with `admin: true` in its payload.
+
+    ```bash
+    curl -X POST "http://127.0.0.1:8000/users/login?gmail=admin@example.com&password=AdminPass1"
+    ```
+
+    Copy the `token` value from the response.
+  </Step>
+
+  <Step title="Confirm the target section exists">
+    Look up the section you want to publish under.
+
+    ```bash
+    curl http://127.0.0.1:8000/sections/get-all
+    ```
+
+    Note the `id` of the section you want to use.
+  </Step>
+
+  <Step title="Create the post">
+    Send a `POST` request with the `PostCreate` body.
+
+    ```bash
+    curl -X POST http://127.0.0.1:8000/admin/create-post \
+      -H "Authorization: Bearer <admin-token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "title": "Senate Approves Infrastructure Package",
+        "slug": "senate-infrastructure-package",
+        "body": {
+          "subtitulo": "A sweeping bill passes with bipartisan support",
+          "contenido_html": "<p>The Senate voted 68-32 to approve the package...</p>"
+        },
+        "user_id": 1,
+        "section_id": 3
+      }'
+    ```
+
+    A successful response:
+
+    ```json
+    { "status": "ok", "message": "Post creado correctamente" }
+    ```
+  </Step>
+
+  <Step title="Publish the post">
+    New posts start as drafts (`published = 0`). Toggle the published state to make the post visible to readers.
+
+    ```bash
+    curl -X PATCH "http://127.0.0.1:8000/admin/alternate-publish-state-post?id=42" \
+      -H "Authorization: Bearer <admin-token>"
+    ```
+
+    Call the same endpoint again to unpublish the post.
+  </Step>
+
+  <Step title="Attach media (optional)">
+    Upload images or videos and attach them to the post using the post's ID. See the [Media guide](/guides/media) for details.
+
+    ```bash
+    curl -X POST "http://127.0.0.1:8000/upload/image?post_id=42" \
+      -H "Authorization: Bearer <admin-token>" \
+      -F "file=@/path/to/cover.jpg"
+    ```
+  </Step>
+</Steps>
+
+### Deleting a post
+
+```bash
+curl -X DELETE "http://127.0.0.1:8000/admin/delete-post?id=42" \
+  -H "Authorization: Bearer <admin-token>"
+```
+
+## Section management
+
+### Creating a section
+
+Pass the section name as a query parameter. The name must not be blank.
+
+```bash
+curl -X POST "http://127.0.0.1:8000/admin/create-section?name=technology" \
+  -H "Authorization: Bearer <admin-token>"
+```
+
+Returns the new section's ID:
+
+```json
+{
+  "status": "ok",
+  "message": "Sección creada correctamente",
+  "id": 4
+}
+```
+
+### Deleting a section
+
+```bash
+curl -X DELETE "http://127.0.0.1:8000/admin/delete-section?section_id=4" \
+  -H "Authorization: Bearer <admin-token>"
+```
+
+Returns `404` if the section does not exist.
+
+## User management
+
+### Viewing all users
+
+Returns all registered users. Passwords are not included in the response.
+
+```bash
+curl http://127.0.0.1:8000/admin/users \
+  -H "Authorization: Bearer <admin-token>"
+```
+
+Each user object includes `id`, `username`, `gmail`, `created_at`, and `admin`.
+
+### Deleting a user by Gmail
+
+```bash
+curl -X DELETE "http://127.0.0.1:8000/admin/delete-user-by-gmail?gmail=user@example.com" \
+  -H "Authorization: Bearer <admin-token>"
+```
+
+Returns `404` if no account with that email address is registered.
+
+### Deleting a user by ID
+
+```bash
+curl -X DELETE "http://127.0.0.1:8000/admin/delete-user-by-id?id=5" \
+  -H "Authorization: Bearer <admin-token>"
+```
+
+## PDF-to-HTML conversion
+
+**`POST /convert/pdf-to-html`**
+
+Upload a PDF file and receive its content as an HTML string. This is useful for extracting text from a PDF to use as the `contenido_html` of a post body.
+
+The converter extracts text content paragraph-by-paragraph and wraps each paragraph in a `<p>` tag. Tables in the PDF are converted to HTML `<table>` elements.
+
+```bash
+curl -X POST http://127.0.0.1:8000/convert/pdf-to-html \
+  -H "Authorization: Bearer <admin-token>" \
+  -F "file=@/path/to/article.pdf"
+```
+
+Returns the extracted HTML:
+
+```json
+{
+  "html": "<p>First paragraph of the article.</p>\n<p>Second paragraph...</p>\n"
+}
+```
+
+Only `application/pdf` files are accepted. Any other content type returns a `400` error.
+
+## Endpoint summary
+
+| Method | Path | Description |
+|---|---|---|
+| `POST` | `/admin/create-post` | Create a new post |
+| `PATCH` | `/admin/update-post` | Update an existing post |
+| `DELETE` | `/admin/delete-post?id={id}` | Delete a post |
+| `PATCH` | `/admin/alternate-publish-state-post?id={id}` | Toggle published state |
+| `POST` | `/admin/create-section?name={name}` | Create a section |
+| `DELETE` | `/admin/delete-section?section_id={id}` | Delete a section |
+| `GET` | `/admin/users` | List all users |
+| `DELETE` | `/admin/delete-user-by-gmail?gmail={gmail}` | Delete user by Gmail |
+| `DELETE` | `/admin/delete-user-by-id?id={id}` | Delete user by ID |
+| `POST` | `/convert/pdf-to-html` | Convert PDF to HTML |

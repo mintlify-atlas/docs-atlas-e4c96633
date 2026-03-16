@@ -1,80 +1,105 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Run the Periodico Backend server locally and make your first API request in minutes."
 ---
 
-## Get started in three steps
+## Prerequisites
 
-Get your documentation site running locally and make your first customization.
+Before you begin, make sure you have the following installed:
 
-### Step 1: Set up your local environment
+- **Python 3.10+**
+- **MySQL** (a running instance you can connect to)
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+## Get the server running
 
-### Step 2: Deploy your changes
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/nic0lasGP/periodicoBackend.git
+    cd periodicoBackend
+    ```
+  </Step>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+  <Step title="Install dependencies">
+    Install all required packages using pip:
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    ```bash
+    pip install -r requirements.txt
+    ```
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    If you don't have a `requirements.txt`, install packages directly:
 
-### Step 3: Go live
+    ```bash
+    pip install fastapi uvicorn pymysql python-jose bcrypt python-magic pillow
+    ```
+  </Step>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+  <Step title="Set environment variables">
+    The API connects to MySQL using the following environment variables:
+
+    | Variable | Description | Default |
+    |---|---|---|
+    | `DB_HOST` | MySQL host address | `127.0.0.1` |
+    | `DB_USER` | MySQL username | `root` |
+    | `DB_PORT` | MySQL port | `3306` |
+    | `DB_PASSWORD` | MySQL password | `password` |
+    | `DB_NAME` | Database name | `periodicodb` |
+
+    Set them in your shell before running the server:
+
+    ```bash
+    export DB_HOST=127.0.0.1
+    export DB_USER=root
+    export DB_PORT=3306
+    export DB_PASSWORD=your_password
+    export DB_NAME=periodicodb
+    ```
+
+    <Tip>You can also place these in a `.env` file and load them with a tool like `python-dotenv`.</Tip>
+  </Step>
+
+  <Step title="Start the server">
+    Run the development server with auto-reload enabled:
+
+    ```bash
+    uvicorn main:app --reload
+    ```
+
+    The server starts at `http://127.0.0.1:8000`.
+  </Step>
+
+  <Step title="Make your first request">
+    Fetch all published posts to confirm the server is working:
+
+    ```bash
+    curl http://127.0.0.1:8000/posts/get-all
+    ```
+
+    You should receive a JSON array of posts (or an empty array if the database has no data yet).
+  </Step>
+</Steps>
+
+## Explore the API docs
+
+FastAPI generates interactive documentation automatically. Open your browser and navigate to:
+
+```
+http://127.0.0.1:8000/docs
+```
+
+This gives you a full Swagger UI where you can browse every endpoint, inspect request/response schemas, and execute requests directly from the browser.
+
+<Note>
+  An alternative ReDoc interface is available at `http://127.0.0.1:8000/redoc`.
+</Note>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Authentication" icon="lock" href="/authentication">
+    Learn how to log in and use JWT tokens to access protected endpoints.
+  </Card>
+  <Card title="API reference" icon="code" href="/api-reference/posts/get-all">
+    Browse the full endpoint reference with parameters and response schemas.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

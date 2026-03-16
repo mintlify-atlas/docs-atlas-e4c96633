@@ -1,0 +1,61 @@
+---
+title: "Toggle publish state"
+description: "Toggle a post between published and unpublished. Admin only."
+---
+
+**`PATCH /admin/alternate-publish-state-post`**
+
+Toggles the published state of a post. If the post is currently unpublished (`published: 0`), it is published. If it is currently published (`published: 1`), it is unpublished. Each call flips the current state.
+
+<Warning>
+  **Admin JWT required.** Include a valid admin token in the `Authorization: Bearer <token>` header. The token payload must contain `admin: true`. Requests with a missing, invalid, or non-admin token are rejected.
+</Warning>
+
+## Parameters
+
+<ParamField query="id" type="integer" required>
+  ID of the post whose published state should be toggled.
+</ParamField>
+
+## Response
+
+<ResponseField name="status" type="integer">
+  The previous published state before the toggle. `0` means the post was unpublished (and is now published). `1` means it was published (and is now unpublished).
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  `"Post publicado correctamente"` if the post was just published, or `"Post despublicado correctamente"` if it was just unpublished.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X PATCH "http://localhost:8000/admin/alternate-publish-state-post?id=42" \
+  -H "Authorization: Bearer <admin_token>"
+```
+
+</CodeGroup>
+
+```json Response — post was unpublished, now published
+{
+  "status": 0,
+  "message": "Post publicado correctamente"
+}
+```
+
+```json Response — post was published, now unpublished
+{
+  "status": 1,
+  "message": "Post despublicado correctamente"
+}
+```
+
+## Error responses
+
+| Status | Description |
+|---|---|
+| 401 | Missing, invalid, or expired JWT. |
+| 403 | Valid JWT but the user does not have admin privileges. |
+| 500 | The state could not be toggled due to a server error. |

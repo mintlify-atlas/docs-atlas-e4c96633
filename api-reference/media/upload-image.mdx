@@ -1,0 +1,64 @@
+---
+title: "Upload image"
+description: "Upload an image file and attach it to a post. The file is always stored as WebP."
+---
+
+**`POST /upload/image`**
+
+Accepts a JPEG, PNG, or WebP file, converts it to WebP at quality 80, and stores it linked to the specified post.
+
+<Warning>
+  **Admin authentication required.** Include a valid admin JWT in the `Authorization: Bearer <token>` header.
+</Warning>
+
+<Note>
+  MIME type is detected from the file's binary content using `python-magic`, not from the file extension. Renaming a disallowed file to `.jpg` will still be rejected.
+</Note>
+
+## Parameters
+
+<ParamField query="post_id" type="integer" required>
+  ID of the post to attach the image to. Returns `404` if no post with this ID exists.
+</ParamField>
+
+<ParamField body="file" type="file" required>
+  The image file to upload. Sent as `multipart/form-data`. Accepted MIME types: `image/jpeg`, `image/png`, `image/webp`. Maximum size is 10 MB, measured after WebP conversion.
+</ParamField>
+
+## Response
+
+<ResponseField name="filename" type="string">
+  The original filename as provided in the upload request.
+</ResponseField>
+
+<ResponseField name="result" type="integer">
+  The database ID assigned to the newly stored image.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X POST "http://localhost:8000/upload/image?post_id=1" \
+  -H "Authorization: Bearer <token>" \
+  -F "file=@photo.jpg"
+```
+
+</CodeGroup>
+
+```json Response
+{
+  "filename": "photo.jpg",
+  "result": 7
+}
+```
+
+## Error responses
+
+| Status | Description |
+|---|---|
+| 400 | The real MIME type detected by `python-magic` is not `image/jpeg`, `image/png`, or `image/webp`. |
+| 400 | The converted WebP file exceeds 10 MB. |
+| 401 | Missing, invalid, or expired admin JWT. |
+| 404 | No post found with the given `post_id`. |

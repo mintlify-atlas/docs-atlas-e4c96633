@@ -1,0 +1,36 @@
+---
+title: "Get section by ID"
+description: "Retrieve a single section by its numeric ID."
+---
+
+**`GET /sections/get-by-id`**
+
+Returns a single section matching the provided `id`, or `null` if no section with that ID exists.
+
+## Parameters
+
+<ParamField query="id" type="integer" required>
+  The ID of the section to retrieve.
+</ParamField>
+
+## Response
+
+A single section object.
+
+<ResponseField name="id" type="integer">
+  Unique identifier for the section.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Display name of the section.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X GET "http://localhost:8000/sections/get-by-id?id=3"
+```
+
+</CodeGroup>

@@ -1,0 +1,68 @@
+---
+title: "Get all posts"
+description: "Retrieve every post in the database, ordered by creation date."
+---
+
+**`GET /posts/get-all`**
+
+Returns an array of all posts sorted by `created_at` descending. The `body` field of each post is stored compressed on the server and is returned as a decoded JSON object.
+
+## Parameters
+
+This endpoint takes no parameters.
+
+## Response
+
+An array of post objects.
+
+<ResponseField name="id" type="integer">
+  Unique identifier for the post.
+</ResponseField>
+
+<ResponseField name="title" type="string">
+  Title of the post.
+</ResponseField>
+
+<ResponseField name="slug" type="string">
+  URL-friendly identifier for the post.
+</ResponseField>
+
+<ResponseField name="body" type="object">
+  Decompressed post content.
+
+  <Expandable title="body fields">
+    <ResponseField name="subtitulo" type="string">
+      Subtitle of the post.
+    </ResponseField>
+
+    <ResponseField name="contenido_html" type="string">
+      Full HTML content of the post.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="section_id" type="integer">
+  ID of the section this post belongs to.
+</ResponseField>
+
+<ResponseField name="user_id" type="integer">
+  ID of the user who created the post.
+</ResponseField>
+
+<ResponseField name="published" type="integer">
+  Publication state. `1` means published, `0` means unpublished.
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  ISO 8601 timestamp of when the post was created.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X GET "http://localhost:8000/posts/get-all"
+```
+
+</CodeGroup>

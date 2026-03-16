@@ -1,0 +1,47 @@
+---
+title: "Delete account"
+description: "Permanently delete the authenticated user's own account."
+---
+
+**`DELETE /users/delete-me`**
+
+Deletes the account of the currently authenticated user. The user is identified from the JWT; no additional parameters are required.
+
+<Warning>
+  This action is irreversible. The account and all associated data are permanently removed.
+</Warning>
+
+<Info>
+  **Authentication required.** Include a valid JWT in the `Authorization: Bearer <token>` header.
+</Info>
+
+## Parameters
+
+This endpoint takes no parameters.
+
+## Response
+
+<ResponseField name="status" type="string">
+  `"ok"` if the account was deleted, or `"error"` if no rows were affected.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  A human-readable message describing the outcome.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X DELETE "http://localhost:8000/users/delete-me" \
+  -H "Authorization: Bearer <token>"
+```
+
+</CodeGroup>
+
+## Error responses
+
+| Status | Description |
+|---|---|
+| 401 | Missing, invalid, or expired JWT. |

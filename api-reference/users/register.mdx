@@ -1,0 +1,54 @@
+---
+title: "Register user"
+description: "Create a new user account. Requires a valid JWT."
+---
+
+**`POST /users/register`**
+
+Creates a new user in the database. The password is validated against the password policy and stored as a bcrypt hash.
+
+<Info>
+  **Authentication required.** Include a valid JWT in the `Authorization: Bearer <token>` header. Any authenticated user (not only admins) can call this endpoint.
+</Info>
+
+## Parameters
+
+<ParamField query="username" type="string" required>
+  Display name for the new user.
+</ParamField>
+
+<ParamField query="password" type="string" required>
+  Password for the new account. Must be at least 8 characters and contain at least one uppercase letter, one lowercase letter, and one digit.
+</ParamField>
+
+<ParamField query="gmail" type="string" required>
+  Email address for the new account.
+</ParamField>
+
+## Response
+
+<ResponseField name="status" type="string">
+  `"ok"` when the user is created successfully.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  A human-readable confirmation message.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X POST "http://localhost:8000/users/register?username=johndoe&password=Secret123&gmail=user@example.com" \
+  -H "Authorization: Bearer <token>"
+```
+
+</CodeGroup>
+
+## Error responses
+
+| Status | Description |
+|---|---|
+| 401 | Missing or invalid JWT. |
+| 500 | An unexpected error occurred while creating the user. |

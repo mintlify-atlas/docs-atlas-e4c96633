@@ -1,0 +1,116 @@
+---
+title: "Delete user"
+description: "Permanently delete a user account by Gmail or by ID. Admin only."
+---
+
+Two endpoints are available to delete a user account. Both require an admin JWT and permanently remove the account.
+
+<Warning>
+  **Admin JWT required.** Include a valid admin token in the `Authorization: Bearer <token>` header. The token payload must contain `admin: true`. Requests with a missing, invalid, or non-admin token are rejected.
+</Warning>
+
+<Warning>
+  Both actions are irreversible. The user account is permanently deleted.
+</Warning>
+
+---
+
+## Delete by Gmail
+
+**`DELETE /admin/delete-user-by-gmail`**
+
+Looks up the user by their Gmail address and deletes the account.
+
+### Parameters
+
+<ParamField query="gmail" type="string" required>
+  The Gmail address of the user to delete.
+</ParamField>
+
+### Response
+
+<ResponseField name="status" type="string">
+  `"ok"` when the user is deleted successfully.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  A confirmation message in the format `"Usuario '{gmail}' eliminado correctamente"`.
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+
+```bash curl
+curl -X DELETE "http://localhost:8000/admin/delete-user-by-gmail?gmail=user@example.com" \
+  -H "Authorization: Bearer <admin_token>"
+```
+
+</CodeGroup>
+
+```json Response
+{
+  "status": "ok",
+  "message": "Usuario 'user@example.com' eliminado correctamente"
+}
+```
+
+### Error responses
+
+| Status | Description |
+|---|---|
+| 401 | Missing, invalid, or expired JWT. |
+| 403 | Valid JWT but the user does not have admin privileges. |
+| 404 | No account found for the provided `gmail`. |
+| 500 | The account could not be deleted due to a server error. |
+
+---
+
+## Delete by ID
+
+**`DELETE /admin/delete-user-by-id`**
+
+Looks up the user by their numeric ID and deletes the account.
+
+### Parameters
+
+<ParamField query="id" type="integer" required>
+  The ID of the user to delete.
+</ParamField>
+
+### Response
+
+<ResponseField name="status" type="string">
+  `"ok"` when the user is deleted successfully.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  A confirmation message in the format `"Usuario '{id}' eliminado correctamente"`.
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+
+```bash curl
+curl -X DELETE "http://localhost:8000/admin/delete-user-by-id?id=7" \
+  -H "Authorization: Bearer <admin_token>"
+```
+
+</CodeGroup>
+
+```json Response
+{
+  "status": "ok",
+  "message": "Usuario '7' eliminado correctamente"
+}
+```
+
+### Error responses
+
+| Status | Description |
+|---|---|
+| 401 | Missing, invalid, or expired JWT. |
+| 403 | Valid JWT but the user does not have admin privileges. |
+| 404 | No account found for the provided `id`. |
+| 500 | The account could not be deleted due to a server error. |

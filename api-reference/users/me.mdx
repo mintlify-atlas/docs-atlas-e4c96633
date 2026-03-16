@@ -1,0 +1,55 @@
+---
+title: "Get current user"
+description: "Return the JWT payload for the currently authenticated user."
+---
+
+**`GET /users/me`**
+
+Decodes the JWT from the `Authorization` header and returns its payload. No database query is made; the response reflects the claims embedded in the token at the time it was issued.
+
+<Info>
+  **Authentication required.** Include a valid JWT in the `Authorization: Bearer <token>` header.
+</Info>
+
+## Parameters
+
+This endpoint takes no parameters.
+
+## Response
+
+<ResponseField name="id" type="integer">
+  Unique identifier of the authenticated user.
+</ResponseField>
+
+<ResponseField name="gmail" type="string">
+  Email address of the authenticated user.
+</ResponseField>
+
+<ResponseField name="username" type="string">
+  Display name of the authenticated user.
+</ResponseField>
+
+<ResponseField name="admin" type="boolean">
+  Whether the user has administrator privileges.
+</ResponseField>
+
+<ResponseField name="exp" type="number">
+  Unix timestamp (seconds) at which the token expires.
+</ResponseField>
+
+## Example
+
+<CodeGroup>
+
+```bash curl
+curl -X GET "http://localhost:8000/users/me" \
+  -H "Authorization: Bearer <token>"
+```
+
+</CodeGroup>
+
+## Error responses
+
+| Status | Description |
+|---|---|
+| 401 | Missing, invalid, or expired JWT. |
